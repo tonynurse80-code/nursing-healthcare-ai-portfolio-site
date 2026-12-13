@@ -1,0 +1,110 @@
+name: Deploy the portfolio to GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_commit:
+        description: Full SHA of the approved release commit on main
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'tonynurse80-code/nursing-healthcare-ai-portfolio-site' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.repository.default_branch == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Confirm the selected commit was approved
+        shell: bash
+        env:
+          APPROVED_COMMIT: ${{ inputs.release_commit }}
+        run: |
+          if [[ "$APPROVED_COMMIT" != "$GITHUB_SHA" ]]; then
+            echo "Enter the full SHA of the selected release commit on main." >&2
+            exit 1
+          fi
+
+      - name: Check out the selected revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify the exact static file list
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          expected = {
+              "about.html",
+              "contact.html",
+              "contact.js",
+              "credentials.html",
+              "detail.css",
+              "documents/healthcare-ai-evaluation-brief.pdf",
+              "documents/tony-mwangi-resume.pdf",
+              "fonts/plus-jakarta-sans-latin-ext.woff2",
+              "fonts/plus-jakarta-sans-latin.woff2",
+              "fonts/plus-jakarta-sans-license.txt",
+              "index.html",
+              "interior.css",
+              "media/brand.png",
+              "media/clinical-still-life.webp",
+              "media/evidence-notes.webp",
+              "projects/bilingual-llm-evaluation.html",
+              "projects/healthcare-llm-evaluation.html",
+              "projects/index.html",
+              "resources.html",
+              "sitemap.xml",
+              "styles.css",
+          }
+          root = Path("dist")
+          if root.is_symlink() or not root.is_dir():
+              raise SystemExit("Expected a real dist directory")
+
+          actual = set()
+          for path in root.rglob("*"):
+              relative = path.relative_to(root).as_posix()
+              if path.is_symlink():
+                  raise SystemExit(f"Unexpected symbolic link in dist: {relative}")
+              if path.is_file():
+                  actual.add(relative)
+              elif not path.is_dir():
+                  raise SystemExit(f"Unexpected non-regular path in dist: {relative}")
+
+          missing = sorted(expected - actual)
+          extra = sorted(actual - expected)
+          if missing or extra:
+              raise SystemExit(f"Unexpected dist contents. Missing: {missing}. Extra: {extra}.")
+          PY
+
+      - name: Upload the static portfolio
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    needs: package
+    if: needs.package.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the approved artifact
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
