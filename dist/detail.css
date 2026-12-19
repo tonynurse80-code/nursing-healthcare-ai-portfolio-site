@@ -492,6 +492,8 @@
 }
 
 .case-rubric { margin: 0; border-radius: var(--radius); overflow: hidden; }
+.case-worked-scores dl > div { grid-template-columns: minmax(0, 1fr) auto; }
+.case-worked-scores dd { font-variant-numeric: tabular-nums; }
 .case-rubric-layout h3, .case-interpretation h3 { margin-top: 20px; margin-bottom: 10px; }
 .case-outcomes div + div { margin-top: 10px; }
 .case-outcomes dt { font-weight: 750; }
