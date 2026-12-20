@@ -161,8 +161,8 @@ button { cursor: pointer; }
 .hero-grid { display: flex; min-height: clamp(610px, 56vw, 790px); align-items: center; padding-block: clamp(143px, 13vw, 190px) clamp(55px, 7vw, 98px); }
 .hero-copy { position: relative; z-index: 1; width: min(56%, 630px); }
 .hero .eyebrow { color: #fff1c5; margin-bottom: 17px; }
+.home-page .hero-positioning { font-size: .88rem; letter-spacing: .04em; text-transform: none; }
 .hero h1 { font-size: clamp(2.85rem, 5.55vw, 5.4rem); letter-spacing: -.065em; line-height: 1.05; }
-.hero h1 em { color: #ffe39d; font-style: normal; font-weight: 750; }
 .hero-intro { margin-top: 22px; max-width: 43ch; font-size: clamp(1.1rem, 1.56vw, 1.3rem); color: #f6f9ff; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; margin-top: 29px; }
 .hero .text-link { color: var(--white); }
@@ -226,6 +226,9 @@ button { cursor: pointer; }
 .project-link { margin-top: auto; }
 .project-status { color: var(--blue-dark); font-size: .91rem; font-weight: 700; }
 .project-status--practice { color: var(--coffee); }
+.project-labels { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+.project-labels dt { color: var(--muted); font-size: .78rem; font-weight: 650; }
+.project-labels dd { margin: 2px 0 0; font-size: .91rem; font-weight: 700; }
 .project-visual {
   position: relative;
   display: grid;
@@ -274,7 +277,8 @@ button { cursor: pointer; }
 }
 .home-download h2 { font-size: clamp(1.8rem, 3.5vw, 3rem); }
 .home-download p { margin-top: 10px; color: #f0f5ff; }
-.home-download .button { margin-top: 20px; }
+.home-download-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 20px; }
+.home-download-actions .text-link { color: var(--white); }
 .download-visual {
   position: relative;
   min-height: 208px;
